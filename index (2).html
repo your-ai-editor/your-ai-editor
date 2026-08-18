@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EditAgent — AI-Powered Adobe Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0A0A0F;
+    --surface: #12121A;
+    --card: #18182A;
+    --border: rgba(124, 47, 255, 0.18);
+    --violet: #7B2FFF;
+    --violet-light: #C4B5FD;
+    --violet-dim: rgba(123, 47, 255, 0.12);
+    --cream: #F5F0E8;
+    --cream-dim: rgba(245, 240, 232, 0.6);
+    --cream-muted: rgba(245, 240, 232, 0.35);
+    --amber: #FFB347;
+    --green: #4ADE80;
+    --red-dim: #FF6B6B;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--cream); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--violet); }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links a { color: var(--cream-dim); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--cream); }
+  .nav-cta { background: var(--violet); color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; font-family: 'Inter', sans-serif; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 900px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,47,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--violet-dim); border: 1px solid var(--border);
+    color: var(--violet-light); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 36px;
+  }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-light); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 1.0; letter-spacing: -2px;
+    margin-bottom: 28px;
+    max-width: 900px;
+  }
+  h1 em { font-style: normal; color: var(--violet); }
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 20px); color: var(--cream-dim); font-weight: 400;
+    max-width: 580px; line-height: 1.7; margin-bottom: 52px;
+  }
+  .hero-btns { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: var(--violet); color: #fff; border: none;
+    padding: 16px 32px; border-radius: 10px; font-size: 16px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 40px rgba(123,47,255,0.35);
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 50px rgba(123,47,255,0.5); }
+  .btn-ghost {
+    background: transparent; color: var(--cream-dim); border: 1px solid rgba(245,240,232,0.2);
+    padding: 16px 32px; border-radius: 10px; font-size: 16px; font-weight: 500;
+    cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-ghost:hover { color: var(--cream); border-color: rgba(245,240,232,0.4); }
+
+  /* ── TERMINAL DEMO ── */
+  .terminal-wrap { margin-top: 80px; width: 100%; max-width: 760px; position: relative; }
+  .terminal-bar { background: #1e1e2e; border-radius: 12px 12px 0 0; padding: 12px 16px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-bottom: none; }
+  .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .terminal-dot.r { background: #FF5F57; } .terminal-dot.y { background: #FEBC2E; } .terminal-dot.g { background: #28C840; }
+  .terminal-title { margin-left: 8px; font-size: 12px; color: var(--cream-muted); }
+  .terminal-body {
+    background: #0d0d18; border: 1px solid var(--border); border-radius: 0 0 12px 12px;
+    padding: 24px 28px; font-family: 'Courier New', monospace; font-size: 13.5px; line-height: 1.9;
+    min-height: 280px; text-align: left; overflow: hidden;
+  }
+  .t-prompt { color: var(--violet-light); }
+  .t-user { color: var(--cream); }
+  .t-action { color: var(--violet); }
+  .t-ok { color: var(--green); }
+  .t-result { color: var(--cream-dim); font-size: 12px; }
+  .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--violet); animation: blink 1s step-end infinite; vertical-align: middle; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 120px 60px; max-width: 1200px; margin: 0 auto; }
+  .section-full { padding: 120px 60px; max-width: none; margin: 0; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); margin-bottom: 16px; }
+  h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(32px, 4vw, 52px); letter-spacing: -1px; line-height: 1.1; margin-bottom: 24px; }
+  h2 span { color: var(--violet); }
+  .lead { font-size: 18px; color: var(--cream-dim); line-height: 1.7; max-width: 580px; }
+
+  /* ── HOW IT WORKS ── */
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .steps { display: flex; flex-direction: column; gap: 40px; margin-top: 56px; }
+  .step { display: flex; gap: 20px; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--violet-dim); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--violet-light); }
+  .step h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 14px; color: var(--cream-dim); line-height: 1.7; }
+
+  /* chat mockup in how-it-works */
+  .panel-mockup {
+    background: #12121A; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 80px rgba(123,47,255,0.12);
+  }
+  .panel-top { background: #1a1a2e; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--cream-muted); border-bottom: 1px solid var(--border); }
+  .panel-top strong { color: var(--violet-light); font-size: 11px; }
+  .panel-msgs { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 300px; }
+  .panel-msg { font-size: 12.5px; line-height: 1.5; padding: 8px 12px; border-radius: 8px; max-width: 88%; }
+  .panel-msg.u { background: var(--violet); color: #fff; align-self: flex-end; border-radius: 8px 8px 2px 8px; }
+  .panel-msg.a { background: #1e1e30; color: var(--cream-dim); align-self: flex-start; border-radius: 8px 8px 8px 2px; }
+  .panel-msg.tool { background: #0d0d18; color: var(--green); font-family: monospace; font-size: 11px; align-self: flex-start; border: 1px solid rgba(74,222,128,0.2); }
+  .panel-input { border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; }
+  .panel-input div { flex: 1; background: #1e1e30; border-radius: 6px; padding: 8px 10px; font-size: 12px; color: var(--cream-muted); }
+  .panel-input button { background: var(--violet); border: none; color: #fff; border-radius: 6px; padding: 8px 14px; font-size: 12px; cursor: pointer; }
+
+  /* ── FEATURES ── */
+  .features-bg { background: var(--surface); }
+  .features-inner { max-width: 1320px; margin: 0 auto; padding: 120px 60px; box-sizing: border-box; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 64px; }
+  .feat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px 28px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .feat-card:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(123,47,255,0.12); }
+  .feat-icon { font-size: 28px; margin-bottom: 20px; }
+  .feat-card h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+  .feat-card p { font-size: 14px; color: var(--cream-dim); line-height: 1.7; }
+  .feat-tag { display: inline-block; margin-top: 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--violet-light); background: var(--violet-dim); padding: 4px 10px; border-radius: 4px; }
+
+  /* ── CAPABILITY MATRIX ── */
+  .capability-section { background: linear-gradient(180deg, var(--black), var(--surface)); }
+  .capability-inner { max-width: 1320px; margin: 0 auto; padding: 120px 60px; }
+  .capability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+  .capability-card { background: rgba(24,24,42,0.78); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+  .capability-card.premiere { border-color: rgba(255,179,71,0.28); }
+  .capability-head { padding: 28px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); }
+  .capability-card.premiere .capability-head { border-color: rgba(255,179,71,0.18); }
+  .capability-mark { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--violet-dim); border: 1px solid var(--border); }
+  .capability-card.premiere .capability-mark { background: rgba(255,179,71,0.12); border-color: rgba(255,179,71,0.28); }
+  .capability-head h3 { font-family: 'Syne', sans-serif; font-size: 22px; margin-bottom: 4px; }
+  .capability-head p { color: var(--cream-muted); font-size: 13px; }
+  .capability-list { list-style: none; padding: 12px 28px 28px; }
+  .capability-list li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 13px 0; border-bottom: 1px solid rgba(245,240,232,0.07); color: var(--cream-dim); font-size: 14px; line-height: 1.5; }
+  .capability-list li:last-child { border-bottom: none; }
+  .capability-list li::before { content: '→'; color: var(--violet-light); font-weight: 700; }
+  .capability-card.premiere .capability-list li::before { color: var(--amber); }
+  .capability-note { margin-top: 28px; padding: 18px 20px; border: 1px solid rgba(255,179,71,0.2); background: rgba(255,179,71,0.06); border-radius: 12px; color: var(--cream-dim); font-size: 13px; line-height: 1.7; }
+  .capability-note strong { color: var(--amber); }
+  .workflow-strip { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .workflow-step { padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: rgba(18,18,26,0.7); }
+  .workflow-step b { display: block; color: var(--violet-light); font-family: 'Syne', sans-serif; font-size: 14px; margin-bottom: 6px; }
+  .workflow-step span { color: var(--cream-muted); font-size: 12px; line-height: 1.5; }
+
+  /* ── PRICING ── */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 64px; width: 100%; }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 40px 28px;
+    position: relative; overflow: visible;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .price-card:hover { transform: translateY(-8px); }
+  .price-card.featured { border-color: var(--border); box-shadow: none; }
+  .price-card.bundle { border-color: var(--amber); box-shadow: 0 0 60px rgba(255,179,71,0.15); }
+  .price-card.bundle::before {
+    content: 'BEST VALUE';
+    position: absolute; top: 20px; right: 20px;
+    background: var(--amber); color: var(--black); font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    padding: 4px 10px; border-radius: 4px;
+  }
+  .price-product { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet-light); margin-bottom: 8px; }
+  .price-product.amber { color: var(--amber); }
+  .price-name { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .price-subtitle { font-size: 14px; color: var(--cream-dim); margin-bottom: 32px; }
+  .price-amount { font-family: 'Syne', sans-serif; font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .price-amount.amber { color: var(--amber); }
+  .price-note { font-size: 13px; color: var(--cream-dim); margin-bottom: 40px; }
+  .price-note.amber { color: var(--amber); }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+  .price-features li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--cream-dim); }
+  .price-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .price-cta { display: block; text-align: center; background: var(--violet); color: #fff; border: none; padding: 16px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s; text-decoration: none; }
+  .price-cta:hover { opacity: 0.85; }
+  .price-cta.ghost { background: transparent; border: 1px solid rgba(245,240,232,0.2); color: var(--cream); }
+  .price-cta.ghost:hover { border-color: rgba(245,240,232,0.4); }
+  .price-cta.amber { background: var(--amber); color: var(--black); }
+  .price-cta.amber:hover { opacity: 0.85; }
+
+  /* ── FAQ ── */
+  .faq { display: flex; flex-direction: column; gap: 0; margin-top: 56px; }
+  .faq-item { border-bottom: 1px solid var(--border); padding: 28px 0; cursor: pointer; }
+  .faq-q { display: flex; justify-content: space-between; align-items: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; }
+  .faq-q::after { content: '+'; color: var(--violet); font-size: 22px; transition: transform 0.2s; }
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+  .faq-a { font-size: 15px; color: var(--cream-dim); line-height: 1.8; max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; }
+  .faq-item.open .faq-a { max-height: 300px; padding-top: 16px; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; }
+  .footer-logo span { color: var(--violet); }
+  .footer-copy { font-size: 13px; color: var(--cream-muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .features-inner { padding: 80px 24px; }
+    .how-grid, .features-grid, .pricing-grid, .capability-grid { grid-template-columns: 1fr; gap: 24px; }
+    .capability-inner { padding: 80px 24px; }
+    .workflow-strip { grid-template-columns: 1fr 1fr; }
+    .price-card { padding: 32px 24px; }
+    footer { flex-direction: column; gap: 20px; padding: 40px 24px; text-align: center; }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Edit<span>Agent</span></div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Get Lifetime Access</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">Live inside Adobe Premiere & Illustrator</div>
+  <h1>Your AI editor,<br/>inside <em>Adobe.</em></h1>
+  <p class="hero-sub">Chat-based AI agents that live directly inside Premiere Pro and Illustrator. Import, cut, mute, generate — no subscriptions, your keys, forever.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-primary">Get Lifetime Access</a>
+    <a href="#how" class="btn-ghost">See how it works ↓</a>
+  </div>
+
+  <div class="terminal-wrap reveal">
+    <div class="terminal-bar">
+      <div class="terminal-dot r"></div>
+      <div class="terminal-dot y"></div>
+      <div class="terminal-dot g"></div>
+      <span class="terminal-title">Video-Editor — inside Premiere Pro</span>
+    </div>
+    <div class="terminal-body" id="terminal-body">
+      <div id="terminal-content"></div>
+      <span class="t-cursor" id="t-cursor"></span>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-grid">
+    <div>
+      <div class="eyebrow reveal">How it works</div>
+      <h2 class="reveal">Chat.<br/><span>Premiere</span> executes.</h2>
+      <p class="lead reveal">No middleware. No uploads. No cloud processing of your footage. The agent runs inside Adobe's panel system, calls Premiere's own scripting API, and every action happens on your machine — instantly.</p>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Open the panel</h3>
+            <p>The agent is a native Premiere Pro / Illustrator panel — Window → Extensions → Video-Editor. Always there when you're editing.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Type what you want</h3>
+            <p>"Import this clip, add it at 2 seconds, mute the audio" — that's enough. The agent works out the steps itself using real Premiere API calls.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">3</div>
+          <div>
+            <h3>Watch it happen</h3>
+            <p>Every action shows up in your timeline immediately. You can keep editing, the agent keeps going.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="panel-mockup">
+        <div class="panel-top">
+          <div class="terminal-dot g"></div>
+          <strong>Video-Editor v2026 &nbsp;·&nbsp;</strong> panel v2026-07-27.4, host v2026-07-27.4
+        </div>
+        <div class="panel-msgs">
+          <div class="panel-msg u">import C:/Videos/interview.mp4</div>
+          <div class="panel-msg tool">✓ import_media: imported interview.mp4</div>
+          <div class="panel-msg a">Imported. Add it to a sequence?</div>
+          <div class="panel-msg u">yeah, then mute the audio and trim to the first 8 minutes</div>
+          <div class="panel-msg tool">✓ create_sequence: Sequence 1</div>
+          <div class="panel-msg tool">✓ add_to_timeline: start=0, end=482s</div>
+          <div class="panel-msg tool">✓ mute_track: audio track 0 muted</div>
+          <div class="panel-msg tool">✓ trim_clip: end=480s</div>
+          <div class="panel-msg a">Done — 8-minute clip, audio off. Want to export?</div>
+        </div>
+        <div class="panel-input">
+          <div>Type something...</div>
+          <button>Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="features-bg section-full" id="features">
+  <div class="features-inner">
+    <div class="eyebrow reveal">What's included</div>
+    <h2 class="reveal">Everything a professional <span>editor needs.</span></h2>
+    <p class="lead reveal">No hidden limits. One payment, every feature, forever.</p>
+
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎬</div>
+        <h3>Import & Timeline</h3>
+        <p>Import any media, create sequences, add clips at specific positions, trim in and out points — all from a chat message.</p>
+        <span class="feat-tag">Premiere Pro</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🔇</div>
+        <h3>Audio Control</h3>
+        <p>Mute individual clips or full audio tracks. Reliable across all Premiere Pro builds, with honest fallback when needed.</p>
+        <span class="feat-tag">Premiere Pro</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">✂️</div>
+        <h3>Precision Trimming</h3>
+        <p>"Remove the last 2 minutes" — the agent calculates the exact timecode and trims it. No guessing, no overlap.</p>
+        <span class="feat-tag">Premiere Pro</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎙️</div>
+        <h3>Local Transcription</h3>
+        <p>Transcribes spoken audio with timestamps — entirely on your machine. No cloud upload of your footage, ever.</p>
+        <span class="feat-tag">Premiere Pro</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🌐</div>
+        <h3>URL Import</h3>
+        <p>Paste a Giphy link or any direct media URL — the agent downloads it locally and places it on your timeline at the right spot.</p>
+        <span class="feat-tag">Premiere Pro</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎨</div>
+        <h3>Illustrator Agent</h3>
+        <p>Create shapes, text, menus, invitations, and cards by chatting. Generates entire menu layouts with proper spacing and real stock photos.</p>
+        <span class="feat-tag">Illustrator</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🖼️</div>
+        <h3>Stock Photo Search</h3>
+        <p>Searches Pexels for real photos and places them into your Illustrator document automatically — legal, free-tier, no watermarks.</p>
+        <span class="feat-tag">Illustrator</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">⚡</div>
+        <h3>Direct Script Mode</h3>
+        <p>Write step-by-step scripts and they run directly with no AI in the loop. Zero hallucination on precise, repeatable edits.</p>
+        <span class="feat-tag">Both agents</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🔑</div>
+        <h3>Your Keys, Your Data</h3>
+        <p>Uses your own Groq API key (free tier) or a local Ollama model. No subscription to us. No footage leaves your machine.</p>
+        <span class="feat-tag">Both agents</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAPABILITIES -->
+<div class="capability-section section-full" id="capabilities">
+  <div class="capability-inner">
+    <div class="eyebrow reveal">What the agents actually do</div>
+    <h2 class="reveal">From a sentence to a <span>finished timeline or layout.</span></h2>
+    <p class="lead reveal">Each agent turns natural-language instructions into a sequence of verifiable local actions. You stay in control, and every limitation is visible instead of hidden behind marketing language.</p>
+
+    <div class="capability-grid">
+      <article class="capability-card reveal">
+        <div class="capability-head">
+          <div class="capability-mark">🎨</div>
+          <div><h3>Illustrator Agent</h3><p>Chat-driven vector design and document editing</p></div>
+        </div>
+        <ul class="capability-list">
+          <li>Create menus, invitations, cards, flyers, posters, and branded layouts from a brief.</li>
+          <li>Choose a palette, hierarchy, spacing system, page size, and visual direction automatically.</li>
+          <li>Generate structured sections with editable text, shapes, borders, prices, and decorative motifs.</li>
+          <li>Search Pexels and place a relevant stock hero image when imagery improves the concept.</li>
+          <li>Open documents, inspect object names, change copy, recolor, move, resize, group, duplicate, and delete.</li>
+          <li>Remember the active design, file paths, recent actions, and chat context across reconnects.</li>
+          <li>Export artwork to PNG, JPEG, SVG, PDF, or save it as a native Illustrator file.</li>
+        </ul>
+      </article>
+
+      <article class="capability-card premiere reveal">
+        <div class="capability-head">
+          <div class="capability-mark">🎬</div>
+          <div><h3>Premiere Pro Agent</h3><p>Natural-language editing for local video projects</p></div>
+        </div>
+        <ul class="capability-list">
+          <li>Import local video, audio, images, and supported media into a project.</li>
+          <li>Create or select sequences and place clips at precise timeline positions.</li>
+          <li>Trim clips by seconds or timecode, remove unwanted sections, and build a rough cut.</li>
+          <li>Mute audio tracks or clip audio, and organize clips across video and audio tracks.</li>
+          <li>Download permitted direct media URLs locally before placing them on a timeline.</li>
+          <li>Transcribe spoken audio locally with timestamps when the Whisper workflow is configured.</li>
+          <li>Report unsupported Premiere operations honestly instead of pretending an edit happened.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="workflow-strip">
+      <div class="workflow-step reveal"><b>01 · Describe</b><span>“Make a romantic wedding invite” or “trim the interview to eight minutes.”</span></div>
+      <div class="workflow-step reveal"><b>02 · Plan</b><span>The agent turns intent into structured actions, defaults, and safe dimensions.</span></div>
+      <div class="workflow-step reveal"><b>03 · Execute</b><span>Illustrator or Premiere performs the changes on your local machine.</span></div>
+      <div class="workflow-step reveal"><b>04 · Revise</b><span>Ask for copy, color, timing, spacing, or asset changes in the same chat.</span></div>
+    </div>
+    <div class="capability-note reveal"><strong>Important:</strong> the agents automate what Adobe exposes through scripting and the tools installed on your machine. They are powerful production assistants, not a guarantee that every Adobe feature or every creative decision is fully automated.</div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="features-bg section-full" id="pricing">
+  <div class="features-inner">
+    <div class="eyebrow reveal" style="text-align:center">Lifetime access</div>
+    <h2 class="reveal" style="text-align:center">Pay once.<br/><span>Own it forever.</span></h2>
+    <p class="lead reveal" style="text-align:center; margin: 0 auto 0;">No subscription. Full source code. Works with your own API keys.</p>
+
+    <div class="pricing-grid" style="margin-top:64px">
+      <div class="price-card reveal">
+        <div class="price-product">Illustrator Agent</div>
+        <div class="price-name">Design Agent</div>
+        <div class="price-subtitle">Full AI design control inside Adobe Illustrator</div>
+        <div class="price-amount">$3,200</div>
+        <div class="price-note">One-time payment · Lifetime access</div>
+        <ul class="price-features">
+          <li>Complete source code</li>
+          <li>Chat-based design inside Illustrator</li>
+          <li>Menu, card & invitation generators</li>
+          <li>Real stock photo search (Pexels)</li>
+          <li>Two-pane live preview browser UI</li>
+          <li>Groq + Ollama support (use your own keys)</li>
+          <li>Full setup instructions</li>
+          <li>All future updates</li>
+        </ul>
+        <a href="mailto:umar050710@gmail.com?subject=Purchase%20Illustrator%20Agent%20-%20$3,200" class="price-cta ghost">Get Illustrator Agent</a>
+      </div>
+
+      <div class="price-card featured reveal" style="border-color: var(--amber);">
+        <div class="price-product amber">Premiere Pro Agent (Outdated)</div>
+        <div class="price-name">Video Agent v1</div>
+        <div class="price-subtitle">Current version - Will be upgraded in under 3 weeks</div>
+        <div style="position: absolute; top: 20px; right: 20px; background: rgba(255, 75, 75, 0.2); border: 1px solid var(--red-dim); color: var(--red-dim); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; border-radius: 4px;">OUTDATED</div>
+        <div class="price-amount" style="color: var(--green); font-size: 56px;">$600</div>
+        <div class="price-note" style="color: var(--green); font-weight: 600;">Early Bird Price · Lifetime access · Upgrade Coming in 3 Weeks</div>
+        <div style="background: rgba(255, 75, 75, 0.1); border-left: 3px solid var(--red-dim); padding: 12px; border-radius: 4px; margin-bottom: 1.5rem; font-size: 13px; color: var(--cream-dim); text-align: left;">
+          ⚠️ After the update in 3 weeks, price will increase to <strong style="color: var(--amber);">$3,600</strong>
+        </div>
+        <ul class="price-features">
+          <li>Complete source code (current v1)</li>
+          <li>Chat panel embedded inside Premiere</li>
+          <li>Import, trim, mute, timeline control</li>
+          <li>URL → timeline (Giphy, direct links)</li>
+          <li>Local speech transcription (Whisper)</li>
+          <li>Live timeline preview browser UI</li>
+          <li>Groq + Ollama fallback support</li>
+          <li>Full setup instructions</li>
+          <li>Free upgrade to v2 after release</li>
+        </ul>
+        <a href="mailto:umar050710@gmail.com?subject=Purchase%20Outdated%20Premiere%20Pro%20Agent%20-%20$600" class="price-cta" style="background: var(--green); color: var(--black);">Get Outdated Version - $600</a>
+      </div>
+
+      <div class="price-card bundle reveal" style="border-color: var(--amber);">
+        <div class="price-product amber">Complete Bundle</div>
+        <div class="price-name">Ultimate Suite</div>
+        <div class="price-subtitle">Both agents + all features + full source code</div>
+        <div style="position: absolute; top: 20px; right: 20px; background: rgba(255, 179, 71, 0.2); border: 1px solid var(--amber); color: var(--amber); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; border-radius: 4px;">LIMITED TIME</div>
+        <div class="price-amount amber">$3,800</div>
+        <div class="price-note amber">Early Bird Price · Illustrator ($3,200) + Outdated Premier Pro ($600)</div>
+        <div style="background: rgba(255, 179, 71, 0.15); border-left: 3px solid var(--amber); padding: 12px; border-radius: 4px; margin-bottom: 1.5rem; font-size: 12px; color: var(--cream-dim); text-align: left;">
+          📈 After Premier Pro update (3 weeks): Bundle price increases to <strong style="color: var(--amber);">$6,300</strong> with new updated version
+        </div>
+        <ul class="price-features">
+          <li>Illustrator Agent (complete)</li>
+          <li>Premiere Pro Agent v1 (outdated)</li>
+          <li>Both source codes included</li>
+          <li>Priority email support</li>
+          <li>Free upgrade to Premier Pro v2</li>
+          <li>Full setup guidance</li>
+          <li>Lifetime ownership guarantee</li>
+          <li>Commercial use rights</li>
+        </ul>
+        <a href="mailto:umar050710@gmail.com?subject=Purchase%20Complete%20Bundle%20-%20$3,800%20Early%20Bird" class="price-cta amber">Get Bundle Now - $3,800</a>
+      </div>
+    </div>
+
+    <p class="reveal" style="text-align:center; margin-top:32px; font-size:14px; color:var(--cream-muted)">
+      Questions? Email us — <a href="mailto:umar050710@gmail.com" style="color:var(--violet-light); text-decoration: none;">umar050710@gmail.com</a>
+    </p>
+
+    <p class="reveal" style="text-align:center; margin-top:48px; font-size:16px; color:var(--amber); font-weight: 600;">
+      💰 Buy Early Bird Bundle Now for $3,800 and Save $2,500!
+    </p>
+  </div>
+</div>
+
+<!-- AFTER UPDATE PRICING -->
+<section style="text-align: center;">
+  <div class="eyebrow reveal">After 3 Weeks</div>
+  <h2 class="reveal">Updated <span>Pricing</span></h2>
+  <p class="lead reveal" style="margin: 0 auto 3rem;">When Premiere Pro Agent v2 releases, new pricing takes effect</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 64px; margin-bottom: 64px;">
+    <!-- Illustrator after update -->
+    <div class="price-card reveal">
+      <div class="price-product">Illustrator Agent</div>
+      <div class="price-name">Design Agent</div>
+      <div class="price-subtitle">Same version - No price change</div>
+      <div class="price-amount">$3,200</div>
+      <div class="price-note">One-time payment · Lifetime access</div>
+      <ul class="price-features">
+        <li>Complete source code</li>
+        <li>Chat-based design inside Illustrator</li>
+        <li>Menu, card & invitation generators</li>
+        <li>Real stock photo search (Pexels)</li>
+        <li>Two-pane live preview browser UI</li>
+        <li>Groq + Ollama support (use your own keys)</li>
+        <li>Full setup instructions</li>
+        <li>All future updates</li>
+      </ul>
+    </div>
+
+    <!-- Premiere Pro v2 after update -->
+    <div class="price-card featured reveal" style="border-color: var(--violet);">
+      <div class="price-product">Premiere Pro Agent</div>
+      <div class="price-name">Video Agent v2</div>
+      <div class="price-subtitle">Brand new updated version</div>
+      <div style="position: absolute; top: 20px; right: 20px; background: rgba(123, 47, 255, 0.2); border: 1px solid var(--violet); color: var(--violet-light); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; border-radius: 4px;">NEW v2</div>
+      <div class="price-amount">$3,600</div>
+      <div class="price-note">One-time payment · Lifetime access · Updated</div>
+      <ul class="price-features">
+        <li>Complete source code (new v2)</li>
+        <li>Chat panel embedded inside Premiere</li>
+        <li>Import, trim, mute, timeline control</li>
+        <li>URL → timeline (Giphy, direct links)</li>
+        <li>Local speech transcription (Whisper)</li>
+        <li>Live timeline preview browser UI</li>
+        <li>Groq + Ollama fallback support</li>
+        <li>Full setup instructions</li>
+        <li>All future updates & improvements</li>
+      </ul>
+    </div>
+
+    <!-- Bundle v2 after update -->
+    <div class="price-card bundle reveal" style="border-color: var(--amber);">
+      <div class="price-product amber">Complete Bundle</div>
+      <div class="price-name">Ultimate Suite v2</div>
+      <div class="price-subtitle">Updated Premier Pro v2 included</div>
+      <div style="position: absolute; top: 20px; right: 20px; background: rgba(255, 179, 71, 0.2); border: 1px solid var(--amber); color: var(--amber); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; border-radius: 4px;">BEST VALUE</div>
+      <div class="price-amount amber">$6,300</div>
+      <div class="price-note amber">One-time payment · Lifetime access · New version</div>
+      <ul class="price-features">
+        <li>Illustrator Agent (complete)</li>
+        <li>Premiere Pro Agent v2 (updated)</li>
+        <li>Both source codes included</li>
+        <li>Priority email support</li>
+        <li>All future updates for both</li>
+        <li>Full setup guidance</li>
+        <li>Lifetime ownership guarantee</li>
+        <li>Commercial use rights</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="background: rgba(123, 47, 255, 0.1); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center;">
+    <p style="font-size: 16px; color: var(--cream); margin-bottom: 1rem; font-weight: 600;">
+      ⏰ These prices will be available in 3 weeks when Premier Pro Agent v2 releases
+    </p>
+    <p style="font-size: 14px; color: var(--cream-dim); line-height: 1.8;">
+      Have questions about the update, pricing, or features? <br/>
+      <a href="mailto:umar050710@gmail.com?subject=Questions%20About%20Updated%20Pricing%20and%20Release" style="color: var(--violet-light); text-decoration: none; font-weight: 600;">Email us for more info</a>
+    </p>
+  </div>
+</section>
+
+<!-- HOW TO APPLY -->
+<section style="text-align: center;">
+  <div class="eyebrow reveal">Get Started</div>
+  <h2 class="reveal">How to <span>Apply</span></h2>
+  <p class="lead reveal" style="margin: 0 auto 4rem;">Simple 3-step process to get lifetime access</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4rem;">
+    <div class="reveal" style="text-align: center;">
+      <div style="font-size: 2.4rem; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--violet); margin-bottom: 1rem;">1</div>
+      <h3 style="font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.8rem;">Send Email</h3>
+      <p style="color: var(--cream-dim); line-height: 1.7;">Email us at <a href="mailto:umar050710@gmail.com" style="color: var(--violet-light); text-decoration: none; font-weight: 600;">umar050710@gmail.com</a> and mention which plan you want — Illustrator Agent, Premiere Pro Agent, or Complete Bundle.</p>
+    </div>
+
+    <div class="reveal" style="text-align: center;">
+      <div style="font-size: 2.4rem; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--violet); margin-bottom: 1rem;">2</div>
+      <h3 style="font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.8rem;">Receive Details</h3>
+      <p style="color: var(--cream-dim); line-height: 1.7;">We'll send you complete information about payment methods, setup instructions, and everything you need to know to get started with your new agent.</p>
+    </div>
+
+    <div class="reveal" style="text-align: center;">
+      <div style="font-size: 2.4rem; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--violet); margin-bottom: 1rem;">3</div>
+      <h3 style="font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.8rem;">Get Access</h3>
+      <p style="color: var(--cream-dim); line-height: 1.7;">After payment, you get full source code, complete setup guide, and lifetime access. Start using your AI agent immediately on your machine.</p>
+    </div>
+  </div>
+
+  <div style="margin-top: 4rem;">
+    <a href="mailto:umar050710@gmail.com?subject=Purchase%20EditAgent%20-%20Inquiry" class="btn-primary" style="display: inline-block;">Email Us Now</a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="eyebrow reveal">FAQ</div>
+  <h2 class="reveal">Common <span>questions.</span></h2>
+  <div class="faq reveal">
+    <div class="faq-item">
+      <div class="faq-q">Do I need a monthly subscription for the AI?</div>
+      <div class="faq-a">No. You use your own Groq API key — their free tier is generous enough for normal editing sessions. If you prefer to run everything fully offline with no API key at all, the agent also supports Ollama (free, runs on your own hardware).</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Which Premiere Pro version do I need?</div>
+      <div class="faq-a">Premiere Pro 2021 or newer. The agent uses Premiere's CEP extension system, which is supported across all recent versions. Detailed setup instructions are included.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Does my footage get sent to any server?</div>
+      <div class="faq-a">Never. Your footage stays entirely on your machine. The only thing that goes to an AI service is the text of your chat messages. The local transcription feature (Whisper) runs 100% on your own hardware — no upload at all.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What do I get with the source code?</div>
+      <div class="faq-a">The complete, fully commented Node.js bridge server, the CEP panel files (HTML, CSS, JavaScript), the ExtendScript host functions, and the Illustrator automation scripts. You can read, modify, extend, or rebuild any part of it.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can the agent do everything a human editor can?</div>
+      <div class="faq-a">It does what Premiere's own scripting API supports — import, timeline placement, trimming, audio muting, and more. Some things (like clip speed changes) aren't exposed by Adobe's scripting layer at all, and we're honest about that rather than pretending otherwise. We tell you exactly what works and why.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What if I have setup trouble?</div>
+      <div class="faq-a">Full written setup instructions come with the purchase. Email us at umar050710@gmail.com and we'll help you get set up.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Edit<span>Agent</span></div>
+  <div class="footer-copy">© 2026 EditAgent. All rights reserved. · <a href="mailto:umar050710@gmail.com" style="color: var(--violet-light); text-decoration: none;">Contact</a></div>
+</footer>
+
+<script>
+// ── Terminal typewriter ──
+const lines = [
+  { text: "You: ", cls: "t-prompt" },
+  { text: 'import "C:/Videos/vlog_raw.mp4"', cls: "t-user", delay: 40 },
+  { text: "\n" },
+  { text: '> import_media({"filePath":"C:/Videos/vlog_raw.mp4"})', cls: "t-action", pause: 200 },
+  { text: "\n✓ import_media: imported vlog_raw.mp4\n\n", cls: "t-ok", pause: 400 },
+  { text: "You: ", cls: "t-prompt" },
+  { text: "add it to timeline, mute audio, trim to first 10 minutes", cls: "t-user", delay: 35 },
+  { text: "\n" },
+  { text: '> create_sequence({"name":"Sequence 1"})', cls: "t-action", pause: 100 },
+  { text: "\n✓ create_sequence: created sequence Sequence 1\n", cls: "t-ok" },
+  { text: '> add_to_timeline({"clipName":"vlog_raw.mp4"})', cls: "t-action", pause: 100 },
+  { text: "\n✓ add_to_timeline: start=0, end=2847s\n", cls: "t-ok" },
+  { text: '> mute_track({"trackIndex":0})', cls: "t-action", pause: 100 },
+  { text: "\n✓ mute_track: audio track 0 muted\n", cls: "t-ok" },
+  { text: '> trim_clip({"clipName":"vlog_raw.mp4","outSeconds":600})', cls: "t-action", pause: 100 },
+  { text: "\n✓ trim_clip: end=600s (10 min)\n\n", cls: "t-ok", pause: 600 },
+  { text: "Video-Editor: Done. 10-min clip, audio muted. Export?\n", cls: "t-result" },
+];
+
+const container = document.getElementById("terminal-content");
+let running = false;
+
+async function typeWriter() {
+  if (running) return;
+  running = true;
+  container.innerHTML = "";
+  for (const line of lines) {
+    if (line.text === "\n") {
+      container.appendChild(document.createTextNode("\n"));
+      continue;
+    }
+    const span = document.createElement("span");
+    if (line.cls) span.className = line.cls;
+    container.appendChild(span);
+    const delay = line.delay || 18;
+    for (const ch of line.text) {
+      span.textContent += ch;
+      await new Promise(r => setTimeout(r, delay));
+    }
+    if (line.pause) await new Promise(r => setTimeout(r, line.pause));
+  }
+  running = false;
+  setTimeout(typeWriter, 3000);
+}
+setTimeout(typeWriter, 800);
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+// ── FAQ toggle ──
+document.querySelectorAll(".faq-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const isOpen = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
+    if (!isOpen) item.classList.add("open");
+  });
+});
+</script>
+</body>
+</html>
